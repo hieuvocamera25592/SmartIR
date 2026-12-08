@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng 3D phòng</title>
+<meta name="claude:search" content="Mô phỏng 3D tương tác một phòng khách sạn nhỏ với dải LED nhôm định hình chạy quanh mép trần. Người xem chọn loại phòng, bấm ngữ cảnh ánh sáng, chỉnh độ sáng và nhiệt độ màu, đổi màu trần và xoay góc nhìn. Giống một bản phối cảnh chiếu sáng nội thất có bảng điều khiển bên cạnh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@700&display=swap">
+<style>
+/* VOICE everyday: một phối cảnh để chủ nhà hình dung căn phòng buổi tối
+   IDEA bảng mẫu ánh sáng của showroom đèn: căn phòng thật, bên cạnh là núm điều khiển
+   PICTURE căn phòng 3D đúng kích thước, vòng LED mép trần hắt sáng ấm lên trần và tường
+   COLOUR sân khấu tối than chì, ánh LED ấm thay đổi theo nhiệt độ màu, nút điều khiển teal
+   TYPE Libre Caslon Text cho tiêu đề + Inter
+   LAYOUT tiêu đề trên; phòng 3D 2/3 trái, bảng điều khiển 1/3 phải; điện thoại: phòng 3D rồi điều khiển */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1214);--ink:light-dark(#14161a,#e8ecec);--mute:light-dark(#5b6266,#9aa6a8);--teal:light-dark(#0b5d63,#62c2c8);--rule:light-dark(#d8dddf,#273236);--soft:light-dark(#f3f5f5,#172024);--stage:#141618}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lead{font-size:17px;margin:12px 0 0;max-width:72ch}
+.main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:min(72vh,680px);min-height:380px;background:var(--stage);border-radius:10px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+.hud span{background:rgba(0,0,0,.55);color:#f3f3f3;font-size:13px;padding:6px 10px;border-radius:6px}
+.views{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px}
+.views button{background:rgba(0,0,0,.55);color:#f3f3f3;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:8px 12px;font:500 14px Inter,sans-serif;min-height:40px;cursor:pointer}
+.views button[aria-pressed=true]{background:#f3f3f3;color:#141618}
+.msg{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;padding:24px;text-align:center}
+.panel{display:grid;gap:18px}
+.panel h2{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:600}
+select,input[type=range]{width:100%;font:16px Inter,sans-serif}
+select{padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scenes button,.seg button{min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;font:500 15px Inter,sans-serif;cursor:pointer;padding:8px 10px;text-align:left}
+.scenes button small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.scenes button[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.scenes button.old{grid-column:1/-1}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;font-size:15px;margin-bottom:4px}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{accent-color:var(--teal);height:32px}
+.cct{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffb46b,#ffd9b0,#fff3e6,#e9f0ff);margin-top:2px}
+.note{font-size:14px;color:var(--mute);border-left:3px solid #ffb020;padding:4px 0 4px 12px;margin:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px 28px;margin-top:8px;font-size:15px}
+.facts p{margin:0}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Mô phỏng 3D: LED mép trần trong phòng khách sạn Phù Cát</h1>
+<p class="lead">Căn phòng dựng đúng kích thước đo hiện trường. Bấm ngữ cảnh như trên Smart Knob, kéo để xoay, cuộn hoặc chụm hai ngón để phóng to. So sánh với bóng tuýp hiện tại bằng nút "Hiện trạng".</p>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap main">
+<div class="stage" id="stage">
+<div class="views" id="views"><button data-v="cua" aria-pressed="true">Từ cửa vào</button><button data-v="giuong">Từ giường</button><button data-v="tren">Nhìn từ trên</button></div>
+<div class="hud"><span id="hudRoom">Loại A</span><span id="hudState">Chào mừng · 3000K</span></div>
+<div class="msg" id="msg">Đang tải mô phỏng 3D…</div>
+</div>
+<aside class="panel">
+<div><h2>Phòng</h2><select id="room"></select></div>
+<div><h2>Ngữ cảnh (cài sẵn trên app RiCE Home)</h2><div class="scenes" id="scenes"></div></div>
+<div><div class="row"><span>Độ sáng</span><b id="bv">80%</b></div><input type="range" id="bri" min="0" max="100" value="80" aria-label="Độ sáng">
+<div class="row" style="margin-top:10px"><span>Nhiệt độ màu</span><b id="kv">3000K</b></div><input type="range" id="kel" min="2700" max="6500" step="100" value="3000" aria-label="Nhiệt độ màu"><div class="cct"></div></div>
+<div><h2>Trần</h2><div class="seg" id="ceil"><button data-c="mau" aria-pressed="true">Hiện trạng (vàng, viền màu)</button><button data-c="trang">Sơn trắng (khuyến nghị)</button></div></div>
+<div><div class="row"><span>Chiều cao trần (giả định)</span><b id="hv">2,80 m</b></div><input type="range" id="hgt" min="2.6" max="3.6" step="0.05" value="2.8" aria-label="Chiều cao trần"></div>
+<p class="note">Hình minh hoạ để hình dung, không phải tính toán độ rọi. Màu và độ sáng thực tế phụ thuộc dải LED, tán quang và màu sơn.</p>
+</aside>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="wrap facts">
+<p><b>Vòng LED mép trần.</b> Thanh nhôm góc 45° tán quang mờ chạy kín chu vi trần, ánh sáng hắt lên trần và tường, không chói mắt khi nằm.</p>
+<p><b>Hai đoạn điều khiển riêng.</b> Đoạn tường cửa (LED-1) làm đèn lối vào và đèn ngủ; vòng còn lại (LED-2) là ánh sáng chung.</p>
+<p><b>Điều khiển.</b> Smart Knob cạnh cửa và app RiCE Home, ngữ cảnh cài sẵn từ đầu, chủ nhà chỉ cần bấm.</p>
+<p><b>Giả định.</b> Chiều cao trần chưa đo; nội thất (giường, TV, cửa sổ) vẽ theo phác thảo và ảnh hiện trạng, chỉ mang tính minh hoạ.</p>
+</div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/lights/RectAreaLightUniformsLib.js"></script>
+<script>
+{
+const ROOMS={
+ A:{name:'Loại A',rooms:'P101 · P103 · P202 · P204',w:3.45,d:2.69,wc:{x:2.11,z:0,w:1.34,d:1.33},door:{side:'b',x:0,len:.8},tv:{side:'b',a:2.05,b:2.65},beds:[{x:.1,z:0,w:2.0,d:1.6,head:'l'}],win:{side:'t',a:.5,b:1.5},wcd:{a:2.6,b:3.3,z:1.33}},
+ B:{name:'Loại B',rooms:'P102 · P203',w:3.45,d:2.70,wc:{x:2.11,z:1.24,w:1.34,d:1.46},door:{side:'t',x:0,len:.8},tv:{side:'t',a:1.7,b:2.35},beds:[{x:.1,z:1.1,w:2.0,d:1.6,head:'l'}],win:{side:'b',a:.5,b:1.5},wcd:{a:2.6,b:3.3,z:1.24}},
+ C:{name:'Loại C',rooms:'P104 · P205',w:3.72,d:3.42,wc:{x:2.33,z:0,w:1.39,d:1.24},door:{side:'t',x:0,len:.8},tv:{side:'l',a:1.95,b:2.65},beds:[{x:1.72,z:1.5,w:2.0,d:1.6,head:'r'}],win:{side:'b',a:1.5,b:2.5},wcd:{a:2.5,b:3.1,z:1.24}},
+ F:{name:'P201',rooms:'P201',w:3.62,d:4.0,wc:{x:2.22,z:2.66,w:1.4,d:1.34},door:{side:'b',x:0,len:.8},tv:{side:'l',a:.95,b:1.65},beds:[{x:1.62,z:.45,w:2.0,d:1.6,head:'r'}],win:{side:'t',a:.6,b:1.4},wcd:{a:2.4,b:3.0,z:2.66}},
+ D:{name:'P302',rooms:'P302 (2 giường)',w:3.45,d:2.70,wc:null,door:{side:'b',x:0,len:.8},beds:[{x:.25,z:0,w:1.0,d:1.9,head:'t'},{x:1.7,z:0,w:1.2,d:1.9,head:'t'}],win:{side:'r',a:.6,b:1.6}},
+ E:{name:'P301',rooms:'P301 (2 giường, ban công)',w:3.60,d:2.65,wc:null,door:{side:'b',x:0,len:.75},balc:{a:1.3,b:2.3},beds:[{x:1.2,z:.75,w:.9,d:1.9,head:'b'},{x:2.35,z:.75,w:.9,d:1.9,head:'b'}]}
+};
+const SCENES=[['chao','Chào mừng','100% · 80%',1,.8,3000],['thugian','Thư giãn','40%',.4,.4,2700],['lamviec','Làm việc / Đọc','100%',1,1,4000],['ngu','Ngủ','Đèn đêm 5%',.05,0,2700],['don','Dọn phòng','100% trắng',1,1,6000],['tat','Tắt hết','',0,0,3000],['old','Hiện trạng: bóng tuýp','Để so sánh với đèn đang dùng',0,0,6500]];
+const $=id=>document.getElementById(id);
+const st={room:'A',l1:1,l2:.8,k:3000,scene:'chao',ceil:'mau',H:2.8,view:'cua'};
+$('room').innerHTML=Object.entries(ROOMS).map(([k,r])=>`<option value="${k}">${r.name} – ${r.rooms}</option>`).join('');
+$('scenes').innerHTML=SCENES.map(s=>`<button data-s="${s[0]}" class="${s[0]==='old'?'old':''}" aria-pressed="${s[0]===st.scene}">${s[1]}${s[2]?`<small>${s[2]}</small>`:''}</button>`).join('');
+const fail=t=>{$('msg').textContent=t;$('msg').style.display='grid'};
+if(!window.THREE||!THREE.OrbitControls){fail('Không tải được thư viện 3D. Kiểm tra kết nối mạng rồi tải lại trang.')}else{
+let R;try{R=new THREE.WebGLRenderer({antialias:true})}catch(e){R=null}
+if(!R){fail('Trình duyệt không hỗ trợ WebGL nên không hiển thị được mô phỏng 3D.')}else{
+$('msg').style.display='none';
+THREE.RectAreaLightUniformsLib.init();
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const stage=$('stage');stage.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x141618);
+const cam=new THREE.PerspectiveCamera(70,1,.05,60);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.95;ctl.minDistance=.3;ctl.maxDistance=12;
+const hemi=new THREE.HemisphereLight(0xffffff,0x3a3027,.1);scene.add(hemi);
+const amb=new THREE.AmbientLight(0xffffff,.025);scene.add(amb);
+let G=null,LEDS=[],TUBE=null,CEIL=null;
+const k2c=K=>{const t=K/100;let r,g,b;if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04}else{r=329.7*Math.pow(t-60,-.1332);g=288.12*Math.pow(t-60,-.0755);b=255}const c=v=>Math.max(0,Math.min(255,v))/255;return new THREE.Color().setRGB(c(r),c(g),c(b)).convertSRGBToLinear()};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const tile=new THREE.CanvasTexture(cv(256,256,(x,w,h)=>{x.fillStyle='#e6e1d8';x.fillRect(0,0,w,h);x.fillStyle='#d9d3c8';x.fillRect(0,0,w,3);x.fillRect(0,0,3,h)}));tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(1/.6,1/.6);tile.encoding=THREE.sRGBEncoding;
+const grad=new THREE.CanvasTexture(cv(4,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));grad.flipY=false;
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const poly=r=>{const{w,d,wc}=r;if(wc&&wc.z===0&&wc.x+wc.w>=w-1e-6)return[[0,0],[wc.x,0],[wc.x,wc.d],[w,wc.d],[w,d],[0,d]];if(wc&&wc.z+wc.d>=d-1e-6&&wc.x+wc.w>=w-1e-6)return[[0,0],[w,0],[w,wc.z],[wc.x,wc.z],[wc.x,d],[0,d]];return[[0,0],[w,0],[w,d],[0,d]]};
+const box=(g,w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);g.add(m);return m};
+function ceilTex(P,r,mode){return new THREE.CanvasTexture(cv(1024,Math.round(1024*r.d/r.w),(x,w,h)=>{const sx=w/r.w,sz=h/r.d;x.fillStyle=mode==='mau'?'#e4dc9c':'#f3f3ef';x.fillRect(0,0,w,h);if(mode!=='mau')return;x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*sx,p[1]*sz));x.closePath();x.save();x.clip();x.lineJoin='miter';x.strokeStyle='#b99acb';x.lineWidth=.5*sx;x.stroke();x.strokeStyle='#86a9d8';x.lineWidth=.26*sx;x.stroke();x.restore()}))}
+function build(){
+ if(G){scene.remove(G);G.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+ G=new THREE.Group();scene.add(G);LEDS=[];
+ const r=ROOMS[st.room],H=st.H,P=poly(r),n=P.length;
+ const shape=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],p[1])));
+ const fl=new THREE.Mesh(new THREE.ShapeGeometry(shape),M(0xffffff,{map:tile,side:THREE.DoubleSide,roughness:.45}));fl.rotation.x=Math.PI/2;G.add(fl);
+ const ct=ceilTex(P,r,st.ceil);ct.flipY=false;ct.encoding=THREE.sRGBEncoding;ct.repeat.set(1/r.w,1/r.d);
+ const ce=new THREE.Mesh(new THREE.ShapeGeometry(shape),(CEIL=M(0xffffff,{map:ct,emissiveMap:ct,emissive:0x000000,side:THREE.FrontSide,roughness:.95})));ce.rotation.x=Math.PI/2;ce.position.y=H;G.add(ce);
+ const wallM=M(0xefefeb);const doorWall=r.door.side==='t'?0:r.d;
+ for(let i=0;i<n;i++){
+  const a=P[i],b=P[(i+1)%n],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz,nz=ux;
+  const wl=new THREE.Mesh(new THREE.PlaneGeometry(L,H),wallM);wl.position.set((a[0]+b[0])/2,H/2,(a[1]+b[1])/2);wl.rotation.y=Math.atan2(nx,nz);G.add(wl);
+  const sk=box(G,L,.08,.012,M(0xdcd6cc),(a[0]+b[0])/2+nx*.006,.04,(a[1]+b[1])/2+nz*.006);sk.rotation.y=Math.atan2(nx,nz);
+  const isL1=Math.abs(a[1]-doorWall)<1e-6&&Math.abs(b[1]-doorWall)<1e-6&&Math.min(a[0],b[0])<=r.door.x+1e-6;
+  const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
+  const prof=box(G,L-.02,.03,.03,M(0xbfc3c6,{metalness:.6,roughness:.4}),mx+nx*.02,H-.02,mz+nz*.02);prof.rotation.y=Math.atan2(nx,nz);
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(L-.03,.012,.03),new THREE.MeshBasicMaterial({color:0x777777}));strip.position.set(mx+nx*.035,H-.035,mz+nz*.035);strip.rotation.y=Math.atan2(nx,nz);strip.rotation.x=0;G.add(strip);
+  const wash=(pts,uvs)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.setIndex([0,1,2,1,3,2]);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:grad,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,color:0xffffff}));G.add(m);return m};
+  const cw=.85,ww=.75,e=.003;
+  const c1=wash([a[0],H-e,a[1], b[0],H-e,b[1], a[0]+nx*cw,H-e,a[1]+nz*cw, b[0]+nx*cw,H-e,b[1]+nz*cw],[0,0,1,0,0,1,1,1]);
+  const w1=wash([a[0]+nx*e,H,a[1]+nz*e, b[0]+nx*e,H,b[1]+nz*e, a[0]+nx*e,H-ww,a[1]+nz*e, b[0]+nx*e,H-ww,b[1]+nz*e],[0,0,1,0,0,1,1,1]);
+  const rl=new THREE.RectAreaLight(0xffffff,0,L,.18);rl.position.set(mx+nx*.06,H-.06,mz+nz*.06);rl.lookAt(mx+nx*1.6,H-1.6,mz+nz*1.6);G.add(rl);
+  LEDS.push({z:isL1?1:2,strip,c1,w1,rl});
+ }
+ const wood=M(0x7a4a24,{roughness:.6}),white=M(0xf5f5f2),dark=M(0x101214,{roughness:.3});
+ const onWall=(side,a,b,y,h,t,mat)=>{const L=b-a,c=(a+b)/2;if(side==='t')return box(G,L,h,t,mat,c,y,t/2);if(side==='b')return box(G,L,h,t,mat,c,y,r.d-t/2);if(side==='l')return box(G,t,h,L,mat,t/2,y,c);return box(G,t,h,L,mat,r.w-t/2,y,c)};
+ {const dd=r.door;onWall(dd.side,dd.x+.04,dd.x+dd.len-.04,1.05,2.1,.05,wood);onWall(dd.side,dd.x+dd.len-.14,dd.x+dd.len-.1,1.0,.04,.1,M(0xcccccc,{metalness:.8,roughness:.3}))}
+ if(r.balc){onWall('t',r.balc.a,r.balc.b,1.1,2.2,.04,M(0x2a3a4a,{roughness:.2,metalness:.2}));onWall('t',(r.balc.a+r.balc.b)/2-.02,(r.balc.a+r.balc.b)/2+.02,1.1,2.2,.06,white)}
+ if(r.tv){onWall(r.tv.side,r.tv.a,r.tv.b,1.35,.38,.05,dark)}
+ if(r.win){onWall(r.win.side,r.win.a,r.win.b,1.55,1.1,.03,M(0x0c1622,{roughness:.2}));onWall(r.win.side,r.win.a-.15,r.win.a+.2,1.3,1.9,.12,M(0x5a5650));onWall(r.win.side,r.win.b-.2,r.win.b+.15,1.3,1.9,.12,M(0x5a5650));onWall(r.win.side,r.win.a-.2,r.win.b+.2,2.28,.03,.08,wood);
+  const am=(r.win.a+r.win.b)/2;onWall(r.win.side,am-.42,am+.42,Math.min(H-.35,2.55),.28,.22,white)}
+ if(r.wcd){box(G,r.wcd.b-r.wcd.a,2.05,.04,white,(r.wcd.a+r.wcd.b)/2,1.025,r.wcd.z+(r.wc.z===0?.02:-.02));box(G,r.wcd.b-r.wcd.a-.16,1.2,.045,M(0x2a3138,{roughness:.2}),(r.wcd.a+r.wcd.b)/2,1.25,r.wcd.z+(r.wc.z===0?.02:-.02))}
+ if(r.wc){box(G,r.wc.w,.04,r.wc.d,M(0x8f979b),r.wc.x+r.wc.w/2,H+.02,r.wc.z+r.wc.d/2)}
+ r.beds.forEach(b=>{
+  const cx=b.x+b.w/2,cz=b.z+b.d/2;box(G,b.w,.3,b.d,wood,cx,.15,cz);box(G,b.w-.04,.2,b.d-.04,M(0xf4f4f6),cx,.4,cz);
+  const hx=b.head==='l'||b.head==='r',across=hx?b.d:b.w,np=across>=1.4?2:1;
+  if(hx){const sx=b.head==='l'?1:-1,hxp=b.head==='l'?b.x:b.x+b.w;box(G,.06,.95,b.d,wood,hxp-sx*.03,.48,cz);box(G,b.w*.62,.06,b.d-.02,M(0x7d8fb3),hxp+sx*(b.w*.62/2+b.w*.36),.53,cz);for(let i=0;i<np;i++)box(G,.34,.12,across/np-.12,M(0xffffff),hxp+sx*.25,.56,b.z+(i+.5)*across/np)}
+  else{const sz=b.head==='t'?1:-1,hz=b.head==='t'?b.z:b.z+b.d;box(G,b.w,.95,.06,wood,cx,.48,hz-sz*.03);box(G,b.w-.02,.06,b.d*.62,M(0x7d8fb3),cx,.53,hz+sz*(b.d*.62/2+b.d*.36));for(let i=0;i<np;i++)box(G,across/np-.12,.12,.34,M(0xffffff),b.x+(i+.5)*across/np,.56,hz+sz*.25)}
+ });
+ {const dd=r.door,dz=dd.side==='t'?0:r.d,dir=dd.side==='t'?1:-1,tx=Math.min(dd.x+dd.len+.75,r.w-.7);
+  const kn=box(G,.086,.086,.02,M(0x1b1b1b,{roughness:.4}),Math.min(dd.x+dd.len+.15,r.w-.2),1.3,dz+dir*.01);
+  box(G,.03,.03,.022,new THREE.MeshBasicMaterial({color:0x62c2c8}),kn.position.x,1.3,dz+dir*.012);
+  const tg=new THREE.Group();G.add(tg);box(tg,1.2,.035,.035,new THREE.MeshBasicMaterial({color:0x9a9a9a}),tx,2.3,dz+dir*.04);
+  const tl=new THREE.RectAreaLight(0xffffff,0,1.2,.06);tl.position.set(tx,2.3,dz+dir*.06);tl.lookAt(tx,1.6,dz+dir*2);tg.add(tl);TUBE={g:tg,l:tl,m:tg.children[0]}}
+ apply();view(st.view);
+}
+function apply(){
+ const old=st.scene==='old',col=k2c(st.k);
+ LEDS.forEach(o=>{const lv=old?0:(o.z===1?st.l1:st.l2);
+  o.strip.material.color.copy(lv>0?col.clone().multiplyScalar(.6+2.6*lv):new THREE.Color(.33,.33,.33));
+  o.c1.material.color.copy(col).multiplyScalar(.5*lv);o.w1.material.color.copy(col).multiplyScalar(.42*lv);
+  o.rl.color.copy(col);o.rl.intensity=5*lv});
+ const avg=old?0:(st.l1+st.l2)/2;
+ if(CEIL)CEIL.emissive.copy(old?new THREE.Color(.18,.19,.2):col.clone().multiplyScalar(.55*avg+.1*Math.max(st.l1,st.l2)));
+ if(TUBE){TUBE.g.visible=old;TUBE.l.intensity=old?55:0;TUBE.m.material.color.copy(old?k2c(6500).multiplyScalar(4):new THREE.Color(.5,.5,.5))}
+ hemi.color.copy(old?k2c(6500):col);hemi.intensity=old?.55:.03+.22*avg;
+ const nm=SCENES.find(s=>s[0]===st.scene);
+ $('hudRoom').textContent=ROOMS[st.room].name+' · '+ROOMS[st.room].w.toFixed(2).replace('.',',')+' × '+ROOMS[st.room].d.toFixed(2).replace('.',',')+' m';
+ $('hudState').textContent=old?'Hiện trạng: bóng tuýp ~6500K':`${nm?nm[1]:'Tuỳ chỉnh'} · LED-1 ${Math.round(st.l1*100)}% · LED-2 ${Math.round(st.l2*100)}% · ${st.k}K`;
+ $('bv').textContent=Math.round(Math.max(st.l1,st.l2)*100)+'%';$('kv').textContent=st.k+'K';$('bri').value=Math.round(Math.max(st.l1,st.l2)*100);$('kel').value=st.k;
+ document.querySelectorAll('#scenes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.scene));
+}
+function view(v){
+ st.view=v;const r=ROOMS[st.room],H=st.H,cx=r.w/2,cz=r.d/2,dd=r.door,dz=dd.side==='t'?.35:r.d-.35,b=r.beds[0];
+ if(v==='cua'){cam.position.set(Math.max(.3,dd.x+.25),1.6,dd.side==='t'?.3:r.d-.3);ctl.target.set(r.w*.65,H*.62,dd.side==='t'?r.d*.7:r.d*.3)}
+ else if(v==='giuong'){const hx=b.head==='l'?b.x+.45:b.head==='r'?b.x+b.w-.45:b.x+b.w/2,hz=b.head==='t'?b.z+.45:b.head==='b'?b.z+b.d-.45:b.z+b.d/2;cam.position.set(hx,1.0,hz);ctl.target.set(cx,H*.75,cz)}
+ else{cam.position.set(cx+.6,H+3.6,r.d+2.4);ctl.target.set(cx,.6,cz)}
+ ctl.update();document.querySelectorAll('#views button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));
+}
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+$('room').addEventListener('change',e=>{st.room=e.target.value;build()});
+$('scenes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=SCENES.find(x=>x[0]===b.dataset.s);st.scene=s[0];st.l1=s[3];st.l2=s[4];st.k=s[5];apply()});
+$('bri').addEventListener('input',e=>{const v=e.target.value/100;st.l1=v;st.l2=v;if(st.scene==='old')st.k=3000;st.scene='custom';apply()});
+$('kel').addEventListener('input',e=>{st.k=+e.target.value;if(st.scene==='old'){st.l1=st.l2=.8}st.scene='custom';apply()});
+$('ceil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ceil=b.dataset.c;document.querySelectorAll('#ceil button').forEach(x=>x.setAttribute('aria-pressed',x===b));build()});
+$('hgt').addEventListener('input',e=>{st.H=+e.target.value;$('hv').textContent=st.H.toFixed(2).replace('.',',')+' m';build()});
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
+build();
+const loop=()=>{ctl.update();R.render(scene,cam);requestAnimationFrame(loop)};loop();
+window.__st=st;window.__apply=apply;window.__view=view;window.__build=build;
+}}
+}
+</script>
+</body>
+</html>
