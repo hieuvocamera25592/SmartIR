@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout đèn Phù Cát</title>
+<meta name="claude:search" content="Bản vẽ phác thảo bố trí đèn LED âm trần cho các phòng khách sạn, vẽ theo tỉ lệ thật từ số đo hiện trường. Mỗi loại phòng có mặt bằng với vị trí đèn, công tắc, giường, WC, kèm bảng tính quang thông, cảnh điều khiển và tổng hợp số lượng. Giống một tờ bản vẽ kỹ thuật chiếu sáng có khung tên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<style>
+/* VOICE work: tờ bản vẽ kỹ thuật gửi khách duyệt phương án
+   IDEA một bản vẽ mặt bằng chiếu sáng in khổ A3 có khung tên
+   PICTURE mặt bằng từng loại phòng vẽ đúng tỉ lệ, vùng sáng ấm quanh từng đèn
+   COLOUR giấy trắng, mực đen, xanh teal cho kích thước, vàng ấm 3000K cho ánh sáng
+   TYPE Libre Caslon Text cho tiêu đề + Inter cho nội dung
+   LAYOUT tiêu đề và số liệu chính ở đầu; mỗi loại phòng: bản vẽ 3/5 bên trái, thông số 2/5 bên phải; điện thoại xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5b6266,#9aa6a8);--teal:light-dark(#0b5d63,#62c2c8);--rule:light-dark(#d8dddf,#26343a);--soft:light-dark(#f3f5f5,#152024);--glow:light-dark(#ffb020,#ffc24d);--bed:light-dark(#eef2f2,#1b292d);--wc:light-dark(#e3eaeb,#1d2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;margin-top:14px}
+.top{border-bottom:2px solid var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;margin-top:24px;border-top:1px solid var(--rule)}
+.figs div{padding:14px 16px 4px 0;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px}
+nav a:hover,nav a:focus-visible{border-color:var(--teal);color:var(--teal);outline:none}
+.room{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start;border-bottom:1px solid var(--rule)}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr)}}
+.plan{width:100%}
+.plan svg{display:block;width:100%}
+.plan svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chips span{background:var(--ink);color:var(--bg);border-radius:4px;padding:3px 9px;font-size:14px;font-weight:600}
+.kv{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:0 0 16px;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--glow);padding:6px 0 6px 12px;margin:12px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;margin-top:20px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.formula{font:600 16px/1.5 Inter,sans-serif;background:var(--soft);padding:12px 14px;border-radius:6px;margin:8px 0 12px;overflow-x:auto;white-space:nowrap}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.block{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);font-size:14px}
+.block div{padding:10px 12px;border-right:1px solid var(--rule)}
+.block div:last-child{border-right:0}
+.block b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+@media(max-width:700px){.block{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.block div:nth-child(2){border-right:0}.block div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Bố trí đèn trần 11 phòng khách sạn, Phù Cát</h1>
+<p class="lead">Mỗi phòng có 1 đèn lối vào, 2–3 downlight chính chỉnh độ sáng được, đèn tường đầu giường và đèn WC riêng. Cắm thẻ ở cửa là đèn tự lên cảnh Chào đón; trong phòng có 1 phím cảnh để chuyển Đọc / Ngủ / Tắt hết. Bản vẽ dựng lại theo tỉ lệ từ phác thảo hiện trường, dùng để khách duyệt phương án.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+<nav class="scroll" id="nav"></nav>
+<main id="rooms"></main>
+
+<section class="band" id="dieu-khien"><div class="wrap">
+<h2>Điều khiển: thẻ cắm ở cửa và một phím cảnh</h2>
+<p class="lead">Thiết bị tối giản: công tắc thẻ cấp điện phòng, đèn chính qua bộ điều chỉnh độ sáng, phím cảnh 4 nút đặt cạnh cửa. Mức % dưới đây là đề xuất ban đầu, chỉnh lại khi nghiệm thu.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Cảnh</th><th>Kích hoạt</th><th>Z1 Lối vào</th><th>Z2 Đèn chính</th><th>Z3 Đầu giường</th><th>Z4 WC</th></tr></thead>
+<tbody id="scenes"></tbody></table></div>
+<p class="note">Các vùng Z1–Z4 được tách sẵn trên bản vẽ để sau này chuyển sang DALI hoặc kết nối Grinpass (check-in bật cảnh Chào đón) mà không phải đi lại dây đèn.</p>
+</div></section>
+
+<section class="band" id="so-luong" style="background:var(--soft)"><div class="wrap">
+<h2>Tổng hợp số lượng (10 phòng đã có số đo)</h2>
+<p class="lead">Chỉ ghi số lượng. Mã hàng, công suất, quang thông và đơn giá: cần xác nhận theo dòng đèn anh chọn.</p>
+<div class="scroll"><table id="bom"></table></div>
+</div></section>
+
+<section class="band" id="cach-tinh"><div class="wrap two">
+<div>
+<h2>Cách tính số đèn</h2>
+<p class="lead">Phương pháp quang thông, tính cho ánh sáng chung (vùng Z1 + Z2). Đèn đầu giường là ánh sáng cục bộ, không cộng vào.</p>
+<div class="formula">Φ<sub>cần</sub> = E × A ÷ (UF × MF)</div>
+<div class="formula">K = (L × W) ÷ (H<sub>m</sub> × (L + W))</div>
+<ul>
+<li>E = 100 lux: ánh sáng chung vừa phải cho phòng ngủ khách sạn. WC: 200 lux.</li>
+<li>A = diện tích phòng ngủ, đã trừ WC.</li>
+<li>UF = 0,45 (phòng nhỏ, trần và tường màu sáng). Cần đối chiếu bảng UF của đèn thực tế.</li>
+<li>MF = 0,8.</li>
+<li>H<sub>m</sub> = 2,80 − 0,75 = 2,05 m (giả định trần cao 2,80 m).</li>
+<li>lm/đèn tối thiểu = Φ<sub>cần</sub> ÷ số đèn chung.</li>
+</ul>
+</div>
+<div class="scroll"><table id="calc"></table>
+<p class="note">Khoảng cách và góc chiếu sẽ kiểm lại theo Phần 11 tài liệu DALI_Anh_sang_HomeTech khi có file. Cột "Khoảng cách lớn nhất" là khoảng cách xa nhất từ một đèn chung tới đèn chung gần nó nhất, đo trên bản vẽ.</p></div>
+</div></section>
+
+<section class="band" id="gia-dinh" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>Giả định và điểm cần xác nhận</h2>
+<ul id="assume"></ul>
+</div>
+<div>
+<h2>Phạm vi không bao gồm</h2>
+<ul>
+<li>Dây điện, ống luồn, tủ điện và thi công điện.</li>
+<li>Trần thạch cao, khoét lỗ trần, sơn sửa.</li>
+<li>Đèn trang trí, đèn gương, đèn hành lang và khu vực chung.</li>
+<li>Tích hợp DALI, Grinpass, Home Assistant: làm ở bước sau.</li>
+<li>Mô phỏng DIALux và đo độ rọi thực tế.</li>
+<li>Phòng thứ 11 (chưa có số đo).</li>
+</ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<div class="block">
+<div><b>Dự án</b>Khách sạn Phù Cát, 11 phòng</div>
+<div><b>Bản vẽ</b>Bố trí đèn trần, phác thảo v1</div>
+<div><b>Đơn vị lập</b>HomeTech IoT VN</div>
+<div><b>Ngày / Mã BG</b>08/12/2026 · cần bổ sung</div>
+</div>
+</div></footer>
+
+<script>
+{
+const R=[
+ {id:'loai-a',name:'Loại A',rooms:['P101','P103','P202','P204'],w:345,h:269,
+  wc:{x:211,y:0,w:134,h:133},doors:[{side:'b',x:0,len:80}],tv:{side:'b',a:205,b:265},
+  beds:[{x:10,y:0,w:200,h:160,head:'l',label:'Giường đôi'}],sw:{x:95,y:269},
+  L:[{id:'E1',t:'d',z:1,x:55,y:215},{id:'M1',t:'d',z:2,x:135,y:130},{id:'M2',t:'d',z:2,x:278,y:200},{id:'B1',t:'w',z:3,x:0,y:120},{id:'W1',t:'d',z:4,x:278,y:66}],
+  note:'Phác thảo ghi 222 + 134 = 356, khác tổng 345. Em vẽ theo tổng 345 và WC rộng 134, phần phòng ngủ phía trên còn 211.'},
+ {id:'loai-b',name:'Loại B',rooms:['P102','P203'],w:345,h:270,
+  wc:{x:211,y:124,w:134,h:146},doors:[{side:'t',x:0,len:80}],tv:{side:'t',a:170,b:235},
+  beds:[{x:10,y:110,w:200,h:160,head:'l',label:'Giường đôi'}],sw:{x:115,y:0},
+  L:[{id:'E1',t:'d',z:1,x:55,y:55},{id:'M1',t:'d',z:2,x:135,y:140},{id:'M2',t:'d',z:2,x:278,y:62},{id:'B1',t:'w',z:3,x:0,y:150},{id:'W1',t:'d',z:4,x:278,y:197}],
+  note:'Giống loại A nhưng lật ngược: cửa và TV ở cạnh trên, WC góc dưới phải. WC sâu 146 suy ra từ 270 − 124, cần xác nhận.'},
+ {id:'loai-c',name:'Loại C',rooms:['P104','P205'],w:372,h:342,
+  wc:{x:233,y:0,w:139,h:124},doors:[{side:'t',x:0,len:80}],tv:{side:'l',a:195,b:265},
+  beds:[{x:172,y:150,w:200,h:160,head:'r',label:'Giường đôi'}],sw:{x:95,y:0},
+  L:[{id:'E1',t:'d',z:1,x:65,y:60},{id:'M1',t:'d',z:2,x:185,y:75},{id:'M2',t:'d',z:2,x:85,y:230},{id:'M3',t:'d',z:2,x:195,y:235},{id:'B1',t:'w',z:3,x:372,y:135},{id:'B2',t:'w',z:3,x:372,y:325},{id:'W1',t:'d',z:4,x:302,y:62}],
+  note:'Cạnh phải dưới WC ghi chưa rõ, em lấy 342 − 124 = 218. Đầu giường tựa tường phải, nhìn về TV ở tường trái.'},
+ {id:'p302',name:'P302',rooms:['P302'],w:345,h:270,
+  wc:null,doors:[{side:'b',x:0,len:80}],tv:null,
+  beds:[{x:25,y:0,w:100,h:190,head:'t',label:'Giường 2'},{x:170,y:0,w:120,h:190,head:'t',label:'Giường 1'}],sw:{x:95,y:270},
+  L:[{id:'E1',t:'d',z:1,x:55,y:225},{id:'M1',t:'d',z:2,x:147,y:120},{id:'M2',t:'d',z:2,x:235,y:232},{id:'M3',t:'d',z:2,x:318,y:120},{id:'B1',t:'w',z:3,x:147,y:0},{id:'B2',t:'w',z:3,x:318,y:0}],
+  note:'Phòng 2 giường. Phác thảo chưa thể hiện WC và vị trí công tắc; em đặt công tắc cạnh cửa.'},
+ {id:'p301',name:'P301',rooms:['P301'],w:360,h:265,
+  wc:null,doors:[{side:'b',x:0,len:75},{side:'t',x:130,len:100,out:1,dbl:1,label:'Ban công'}],tv:null,col:{x:330,y:237,w:30,h:28},
+  beds:[{x:120,y:75,w:90,h:190,head:'b',label:'Giường 1'},{x:235,y:75,w:90,h:190,head:'b',label:'Giường 2'}],sw:{x:88,y:265},
+  L:[{id:'E1',t:'d',z:1,x:55,y:205},{id:'M1',t:'d',z:2,x:60,y:85},{id:'M2',t:'d',z:2,x:172,y:40},{id:'M3',t:'d',z:2,x:290,y:40},{id:'B1',t:'w',z:3,x:222,y:265},{id:'B2',t:'w',z:3,x:112,y:265}],
+  note:'Phòng 2 giường, có ban công cửa đôi. Ô gạch chéo góc dưới phải em hiểu là cột, cần xác nhận. Phác thảo chưa thể hiện WC.'}
+];
+const Z={1:'Z1 Lối vào',2:'Z2 Đèn chính',3:'Z3 Đầu giường',4:'Z4 WC'};
+const E=100,EW=200,UF=.45,UFW=.40,MF=.8,HM=2.05;
+const f0=n=>Math.round(n).toLocaleString('vi-VN'),f2=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+R.forEach(r=>{
+ r.A=(r.w*r.h-(r.wc?r.wc.w*r.wc.h:0))/1e4;
+ r.amb=r.L.filter(l=>l.z<3);
+ r.phi=E*r.A/(UF*MF);r.per=r.phi/r.amb.length;
+ r.K=(r.w*r.h/1e4)/(HM*(r.w+r.h)/100);
+ r.smax=Math.max(...r.amb.map(a=>Math.min(...r.amb.filter(b=>b!==a).map(b=>Math.hypot(a.x-b.x,a.y-b.y)))));
+ if(r.wc){r.Aw=r.wc.w*r.wc.h/1e4;r.phiw=EW*r.Aw/(UFW*MF)}
+ r.cnt={d:r.amb.length,w:r.L.filter(l=>l.z===4).length,b:r.L.filter(l=>l.z===3).length};
+});
+const nRooms=R.reduce((s,r)=>s+r.rooms.length,0);
+const tot=k=>R.reduce((s,r)=>s+r.cnt[k]*r.rooms.length,0);
+document.getElementById('figs').innerHTML=[[nRooms+'/11','phòng đã có số đo'],[R.length,'loại mặt bằng'],[tot('d')+tot('w')+tot('b'),'điểm đèn (10 phòng)'],['4','cảnh điều khiển']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+document.getElementById('nav').innerHTML=R.map(r=>`<a href="#${r.id}">${r.name} · ${r.rooms.length} phòng</a>`).join('')+'<a href="#dieu-khien">Điều khiển</a><a href="#so-luong">Số lượng</a><a href="#cach-tinh">Cách tính</a><a href="#gia-dinh">Giả định</a>';
+const T={d:'Downlight âm trần',w:'Đèn tường đầu giường'};
+document.getElementById('rooms').innerHTML=R.map(r=>`<section class="band room" id="${r.id}">
+<div><div class="plan" data-r="${r.id}"></div>
+<div class="legend"><span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6l10 10M16 6L6 16" stroke="currentColor" stroke-width="1.4"/></svg>Downlight</span><span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="currentColor"/><circle cx="11" cy="11" r="3" fill="var(--bg)"/></svg>Đèn tường</span><span><svg width="22" height="22"><rect x="4" y="4" width="14" height="14" fill="var(--teal)"/></svg>Thẻ + phím cảnh</span><span><svg width="22" height="22"><circle cx="11" cy="11" r="10" fill="var(--glow)" opacity=".35"/></svg>Vùng sáng (minh hoạ)</span></div></div>
+<div><h2>${r.name}</h2><div class="chips">${r.rooms.map(p=>`<span>${p}</span>`).join('')}</div>
+<dl class="kv"><dt>Kích thước phủ bì</dt><dd>${r.w} × ${r.h} cm</dd>${r.wc?`<dt>WC</dt><dd>${r.wc.w} × ${r.wc.h} cm</dd>`:''}<dt>Diện tích phòng ngủ</dt><dd>${f2(r.A)} m²</dd><dt>Quang thông cần (100 lux)</dt><dd>${f0(r.phi)} lm</dd><dt>Số đèn chung (Z1+Z2)</dt><dd>${r.amb.length}</dd><dt>Mỗi đèn tối thiểu</dt><dd>${f0(r.per)} lm</dd>${r.wc?`<dt>Đèn WC tối thiểu (200 lux)</dt><dd>${f0(r.phiw)} lm</dd>`:''}</dl>
+<div class="scroll"><table class="stack"><thead><tr><th>Ký hiệu</th><th>Loại</th><th>Vùng</th></tr></thead><tbody>${r.L.map(l=>`<tr><td><b>${l.id}</b></td><td>${l.z===4?'Downlight chống ẩm':T[l.t]}</td><td>${Z[l.z]}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${r.note}</p></div></section>`).join('');
+
+const svgNS='http://www.w3.org/2000/svg';
+const draw=box=>{
+ const r=R.find(x=>x.id===box.dataset.r),W=box.clientWidth;if(!W)return;
+ const pl=58,pr=46,k=Math.min((W-pl-pr)/r.w,1.7);
+ const outD=r.doors.find(d=>d.out);const pt=outD?Math.max(40,outD.len/2*k+34):40,pb=58;
+ const ox=pl+((W-pl-pr)-r.w*k)/2,X=x=>ox+x*k,Y=y=>pt+y*k,H=pt+r.h*k+pb;
+ let s='<defs><radialGradient id="g'+r.id+'"><stop offset="0" stop-color="var(--glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient><pattern id="h'+r.id+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--mute)" stroke-width="1" opacity=".5"/></pattern></defs>';
+ if(r.wc)s+=`<rect x="${X(r.wc.x)}" y="${Y(r.wc.y)}" width="${r.wc.w*k}" height="${r.wc.h*k}" fill="var(--wc)" stroke="var(--ink)" stroke-width="3"/><text x="${X(r.wc.x+r.wc.w/2)}" y="${Y(r.wc.y+r.wc.h/2)+28}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--mute)">WC</text>`;
+ if(r.col)s+=`<rect x="${X(r.col.x)}" y="${Y(r.col.y)}" width="${r.col.w*k}" height="${r.col.h*k}" fill="url(#h${r.id})" stroke="var(--ink)" stroke-width="1.5"/>`;
+ r.beds.forEach(b=>{
+  s+=`<rect x="${X(b.x)}" y="${Y(b.y)}" width="${b.w*k}" height="${b.h*k}" rx="4" fill="var(--bed)" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  const pw=34*k,vert=b.head==='l'||b.head==='r',n=b.label.startsWith('Giường đôi')?2:1;
+  for(let i=0;i<n;i++){
+   const span=(vert?b.h:b.w)*k,seg=span/n,pl2=seg*.78,off=i*seg+(seg-pl2)/2;
+   if(vert){const px=b.head==='l'?X(b.x)+6:X(b.x+b.w)-6-pw;s+=`<rect x="${px}" y="${Y(b.y)+off}" width="${pw}" height="${pl2}" rx="5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1"/>`}
+   else{const py=b.head==='t'?Y(b.y)+6:Y(b.y+b.h)-6-pw;s+=`<rect x="${X(b.x)+off}" y="${py}" width="${pl2}" height="${pw}" rx="5" fill="var(--bg)" stroke="var(--mute)" stroke-width="1"/>`}
+  }
+  s+=`<text x="${X(b.x+b.w/2)}" y="${Y(b.y+b.h/2)+5}" text-anchor="middle" font-size="13" fill="var(--mute)">${b.label}</text>`;
+ });
+ s+=`<clipPath id="c${r.id}"><rect x="${X(0)}" y="${Y(0)}" width="${r.w*k}" height="${r.h*k}"/></clipPath><g clip-path="url(#c${r.id})">`+r.L.filter(l=>l.t==='d'&&l.z<4).map(l=>`<circle cx="${X(l.x)}" cy="${Y(l.y)}" r="${Math.max(60*k,34)}" fill="url(#g${r.id})"/>`).join('')+'</g>';
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${r.w*k}" height="${r.h*k}" fill="none" stroke="var(--ink)" stroke-width="6"/>`;
+ r.doors.forEach(d=>{
+  const y0=d.side==='t'?0:r.h,dir=(d.side==='t'?1:-1)*(d.out?-1:1);
+  s+=`<line x1="${X(d.x)}" y1="${Y(y0)}" x2="${X(d.x+d.len)}" y2="${Y(y0)}" stroke="var(--bg)" stroke-width="8"/>`;
+  const leaf=(hx,L,ex,sw)=>`<line x1="${X(hx)}" y1="${Y(y0)}" x2="${X(hx)}" y2="${Y(y0+dir*L)}" stroke="var(--ink)" stroke-width="2.5"/><path d="M${X(ex)} ${Y(y0)}A${L*k} ${L*k} 0 0 ${sw} ${X(hx)} ${Y(y0+dir*L)}" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="4 3"/>`;
+  if(d.dbl){const L=d.len/2;s+=leaf(d.x,L,d.x+L,dir>0?1:0)+leaf(d.x+d.len,L,d.x+d.len-L,dir>0?0:1)}
+  else s+=leaf(d.x,d.len,d.x+d.len,dir>0?1:0);
+  const ly=d.out?Y(y0+dir*d.len/2)-8:(d.side==='t'?Y(0)-12:Y(r.h)+22);
+  s+=`<text x="${X(d.x+d.len/2)}" y="${ly}" text-anchor="middle" font-size="13" fill="var(--mute)">${d.label||'Cửa vào'}</text>`;
+ });
+ if(r.tv){const t=r.tv;s+=t.side==='l'?`<line x1="${X(0)+7}" y1="${Y(t.a)}" x2="${X(0)+7}" y2="${Y(t.b)}" stroke="var(--ink)" stroke-width="5"/><text x="${X(0)+16}" y="${Y((t.a+t.b)/2)+5}" font-size="13" font-weight="600">TV</text>`:`<line x1="${X(t.a)}" y1="${Y(t.side==='t'?0:r.h)+(t.side==='t'?7:-7)}" x2="${X(t.b)}" y2="${Y(t.side==='t'?0:r.h)+(t.side==='t'?7:-7)}" stroke="var(--ink)" stroke-width="5"/><text x="${X((t.a+t.b)/2)}" y="${Y(t.side==='t'?0:r.h)+(t.side==='t'?27:-15)}" text-anchor="middle" font-size="13" font-weight="600">TV</text>`}
+ {const sx=X(r.sw.x),sy=Y(r.sw.y),up=r.sw.y===0?1:-1;s+=`<rect x="${sx-7}" y="${sy-7}" width="14" height="14" fill="var(--teal)"/><text x="${sx+12}" y="${sy+up*22}" font-size="12" fill="var(--teal)" font-weight="600">CT</text>`}
+ r.L.forEach(l=>{
+  const cx=X(l.x),cy=Y(l.y);
+  s+=l.t==='d'?`<circle cx="${cx}" cy="${cy}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.8"/><path d="M${cx-5.5} ${cy-5.5}l11 11M${cx+5.5} ${cy-5.5}l-11 11" stroke="var(--ink)" stroke-width="1.4"/>`:`<circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="var(--bg)"/>`;
+  const side=l.x>=r.w||l.x<=0,lx=l.x>=r.w?cx-14:cx+14,an=l.x>=r.w?'end':'start',ly=side?cy+5:l.y<=0?cy+24:l.y>=r.h?cy+26:cy-10;
+  s+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-size="14" font-weight="700">${l.id}</text>`;
+ });
+ const dy=Y(r.h)+40,dx=X(0)-30;
+ s+=`<g stroke="var(--teal)" stroke-width="1"><line x1="${X(0)}" y1="${dy}" x2="${X(r.w)}" y2="${dy}"/><line x1="${X(0)}" y1="${dy-6}" x2="${X(0)}" y2="${dy+6}"/><line x1="${X(r.w)}" y1="${dy-6}" x2="${X(r.w)}" y2="${dy+6}"/><line x1="${dx}" y1="${Y(0)}" x2="${dx}" y2="${Y(r.h)}"/><line x1="${dx-6}" y1="${Y(0)}" x2="${dx+6}" y2="${Y(0)}"/><line x1="${dx-6}" y1="${Y(r.h)}" x2="${dx+6}" y2="${Y(r.h)}"/></g>`;
+ s+=`<text x="${X(r.w/2)}" y="${dy+5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--teal)">${r.w}</text><text x="${dx}" y="${Y(r.h/2)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--teal)" transform="rotate(-90 ${dx} ${Y(r.h/2)})" dy="5">${r.h}</text>`;
+ const sbx=X(r.w)-100*k;s+=`<line x1="${sbx}" y1="${H-8}" x2="${X(r.w)}" y2="${H-8}" stroke="var(--ink)" stroke-width="3"/><text x="${sbx-8}" y="${H-3}" text-anchor="end" font-size="12" fill="var(--mute)">1 m</text>`;
+ box.innerHTML=`<svg xmlns="${svgNS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mặt bằng bố trí đèn ${r.name}">${s}</svg>`;
+};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+document.querySelectorAll('.plan').forEach(b=>ro.observe(b));
+
+const SC=[['Chào đón','Cắm thẻ khi vào phòng','100%','70%','Bật','Tắt'],['Đọc / thư giãn','Phím cảnh','20%','30%','Bật','Giữ nguyên'],['Ngủ','Phím cảnh','Tắt','Tắt','Tắt','Tắt'],['Tắt hết','Rút thẻ (trễ khoảng 30 giây)','Tắt','Tắt','Tắt','Tắt']];
+document.getElementById('scenes').innerHTML=SC.map(r=>`<tr>${r.map((c,i)=>i===0?`<td><b>${c}</b></td>`:`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const cols=R.map(r=>`${r.name} ×${r.rooms.length}`);
+const rows=[['Downlight âm trần, chỉnh độ sáng (Z1+Z2)',r=>r.cnt.d],['Downlight chống ẩm WC (Z4)',r=>r.wc?r.cnt.w:null],['Đèn tường đầu giường (Z3)',r=>r.cnt.b],['Công tắc thẻ cắm',()=>1],['Phím cảnh 4 nút',()=>1],['Bộ điều chỉnh độ sáng cho Z2',()=>1]];
+document.getElementById('bom').innerHTML=`<thead><tr><th>Hạng mục</th>${cols.map(c=>`<th class="n">${c}</th>`).join('')}<th class="n">Tổng</th><th>Đơn giá</th></tr></thead><tbody>${rows.map(([n,fn])=>{let t=0,miss=0;const cs=R.map(r=>{const v=fn(r);if(v===null){miss=1;return'<td class="n">?</td>'}t+=v*r.rooms.length;return`<td class="n">${v*r.rooms.length}</td>`}).join('');return`<tr><td>${n}</td>${cs}<td class="n"><b>${t}${miss?'+':''}</b></td><td>cần xác nhận</td></tr>`}).join('')}</tbody>`;
+document.getElementById('calc').innerHTML=`<thead><tr><th>Loại</th><th class="n">A (m²)</th><th class="n">K</th><th class="n">Φ cần (lm)</th><th class="n">Số đèn</th><th class="n">lm/đèn</th><th class="n">Khoảng cách lớn nhất (m)</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.name}</td><td class="n">${f2(r.A)}</td><td class="n">${f2(r.K)}</td><td class="n">${f0(r.phi)}</td><td class="n">${r.amb.length}</td><td class="n">${f0(r.per)}</td><td class="n">${f2(r.smax/100)}</td></tr>`).join('')}</tbody>`;
+const AS=['Trần thạch cao phẳng, cao 2,80 m. Chưa có số đo chiều cao trần.','Phòng thứ 11 chưa có số đo (có thể là P201).','P301 và P302 chưa thể hiện WC. Số đèn WC của 2 phòng này chưa tính, ô "?" trong bảng số lượng.','Kích thước giường chưa đo: em vẽ giường đôi 160 × 200, giường đơn 90–120 × 190 theo tỉ lệ phác thảo.','Nhiệt độ màu đề xuất 3000K (vàng ấm), đèn chính phải loại chỉnh được độ sáng.','Đèn WC loại 1 bóng cần khoảng 1.100 lm cho 200 lux; nếu đèn chọn nhỏ hơn thì tăng lên 2 đèn.','Mức sáng 100 lux và UF 0,45 là giá trị giả định, cần đối chiếu tài liệu chiếu sáng HomeTech và datasheet đèn.','Tên dự án đọc từ tiêu đề phác thảo; mã báo giá chưa có.'];
+document.getElementById('assume').innerHTML=AS.map(a=>`<li>${a}</li>`).join('');
+}
+</script>
+</body>
+</html>
