@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout đèn Phù Cát</title>
+<meta name="claude:search" content="Bản vẽ bố trí LED nhôm định hình chạy theo mép trần cho các phòng khách sạn nhỏ trần bê tông, điều khiển bằng DALI. Mỗi loại phòng có mặt bằng vẽ đúng tỉ lệ với các đoạn LED, hộp driver, nút bấm, kèm bảng địa chỉ DALI, tính dòng bus và sụt áp, cảnh, so sánh phương án đi dây và bảng vật tư. Giống một tờ bản vẽ kỹ thuật chiếu sáng có khung tên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<style>
+/* VOICE work: tờ bản vẽ kỹ thuật gửi khách duyệt phương án
+   IDEA một bản vẽ mặt bằng chiếu sáng in khổ A3 có khung tên
+   PICTURE mặt bằng từng loại phòng đúng tỉ lệ, vòng LED mép trần phát sáng ấm theo 2 đoạn DALI
+   COLOUR giấy trắng, mực đen, teal cho kích thước và DALI, cam và vàng ấm cho 2 đoạn LED
+   TYPE Libre Caslon Text cho tiêu đề + Inter cho nội dung
+   LAYOUT tiêu đề và số liệu chính; mỗi loại phòng: bản vẽ 3/5 trái, thông số 2/5 phải; điện thoại xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5b6266,#9aa6a8);--teal:light-dark(#0b5d63,#62c2c8);--rule:light-dark(#d8dddf,#26343a);--soft:light-dark(#f3f5f5,#152024);--glow:light-dark(#ffb020,#ffc24d);--l1:light-dark(#e8590c,#ff8a4c);--l2:light-dark(#d99a00,#ffc24d);--bed:light-dark(#eef2f2,#1b292d);--wc:light-dark(#e3eaeb,#1d2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px)}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:17px;margin-top:14px}
+.top{border-bottom:2px solid var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));margin-top:24px;border-top:1px solid var(--rule)}
+.figs div{padding:14px 16px 4px 0;border-right:1px solid var(--rule)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--rule);border-radius:999px;padding:9px 14px;font-size:14px;min-height:40px}
+nav a:hover,nav a:focus-visible{border-color:var(--teal);color:var(--teal);outline:none}
+.room{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start;border-bottom:1px solid var(--rule)}
+@media(max-width:900px){.room{grid-template-columns:minmax(0,1fr)}}
+.plan svg{display:block;width:100%}
+.plan svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.chips span{background:var(--ink);color:var(--bg);border-radius:4px;padding:3px 9px;font-size:14px;font-weight:600}
+.kv{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:0 0 16px;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--glow);padding:6px 0 6px 12px;margin:12px 0 0;max-width:80ch}
+.rec{border-left:4px solid var(--teal);background:var(--soft);padding:14px 16px;margin:16px 0 0;max-width:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin-top:16px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.formula{font:600 16px/1.5 Inter,sans-serif;background:var(--soft);padding:12px 14px;border-radius:6px;margin:8px 0 12px;overflow-x:auto;white-space:nowrap}
+ul,ol{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.bus{display:grid;gap:14px;margin-top:18px}
+.line{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr);gap:8px 20px;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.line b{font-size:17px}
+.line small{display:block;color:var(--mute);font-size:14px}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px;margin:3px 0}
+.meter i{display:block;height:12px;background:var(--soft);border:1px solid var(--rule);border-radius:3px;position:relative}
+.meter i em{position:absolute;inset:0 auto 0 0;background:var(--teal);border-radius:2px}
+.meter span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:6em minmax(0,1fr) 6.5em}}
+.block{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);font-size:14px}
+.block div{padding:10px 12px;border-right:1px solid var(--rule)}
+.block div:last-child{border-right:0}
+.block b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+@media(max-width:700px){.block{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.block div:nth-child(2){border-right:0}.block div:nth-child(-n+2){border-bottom:1px solid var(--rule)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>LED mép trần điều khiển DALI cho 11 phòng, Phù Cát</h1>
+<p class="lead">Trần bê tông, phòng nhỏ: bỏ downlight, chạy LED nhôm định hình góc 45° kín mép trần theo đúng kích thước đo. Mỗi phòng chia 2 đoạn LED, mỗi đoạn một driver DALI-2 có địa chỉ riêng, cùng đèn đọc và đèn WC. Mỗi tầng một bus DALI về gateway; Grinpass check-in gọi cảnh Chào mừng qua Home Assistant.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+<nav class="scroll" id="nav"></nav>
+<main id="rooms"></main>
+
+<section class="band" id="bus-dali" style="background:var(--soft)"><div class="wrap">
+<h2>Ba bus DALI, mỗi tầng một bus, đều dưới giới hạn</h2>
+<p class="lead">Giới hạn thiết kế: ≤ 50 driver mỗi bus (tối đa 64), dòng bus ≤ 250 mA, sụt áp ≤ 2 V, dây 2 × 1,5 mm² cho ≤ 300 m, đi dạng tuyến hoặc nhánh cây, không nối vòng kín.</p>
+<div class="bus" id="bus"></div>
+<div class="two" style="margin-top:24px">
+<div>
+<h3>Công thức</h3>
+<div class="formula">I<sub>bus</sub> = n<sub>driver</sub> × i<sub>driver</sub> + n<sub>nút/input</sub> × i<sub>nút</sub></div>
+<div class="formula">ΔV = 2 × L × I<sub>bus</sub> × ρ ÷ S</div>
+<ul>
+<li>i<sub>driver</sub> = 2 mA (mức tối đa cho control gear theo chuẩn DALI).</li>
+<li>i<sub>nút</sub> = 10 mA mỗi nút bấm / module input: giả định thận trọng, cần xác nhận theo datasheet.</li>
+<li>ρ = 0,0175 Ω·mm²/m (đồng), S = 1,5 mm².</li>
+<li>L ước tính = 15 m trục từ tủ kỹ thuật tầng 1 + 12 m mỗi phòng. Cần khảo sát để chốt.</li>
+<li>Gateway nếu lấy nguồn từ bus thì cộng thêm dòng của gateway (cần xác nhận).</li>
+</ul>
+</div>
+<div>
+<h3>Vị trí gateway và nguồn bus</h3>
+<ul>
+<li>Gateway DALI-2 và 3 nguồn bus đặt tại tủ kỹ thuật tầng 1, cạnh router và bộ Home Assistant. Một gateway nhiều line hoặc mỗi line một gateway: cần xác nhận theo thiết bị chọn.</li>
+<li>Dây bus từng tầng đi theo trục cầu thang, chạy dọc hành lang, rẽ nhánh vào từng phòng tại hộp driver trên cửa.</li>
+<li>Không gộp 3 tầng vào 1 bus: tổng 46 driver vẫn dưới 50 nhưng dòng bus sẽ vượt 250 mA khi tính cả nút bấm, và một sự cố làm tắt cả khách sạn.</li>
+<li>Mỗi phòng một nhóm (G0–G4), G15 là nhóm toàn tầng để tắt hoặc kiểm tra cả tầng.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="canh"><div class="wrap">
+<h2>Năm cảnh, lưu sẵn trong từng driver</h2>
+<p class="lead">Cảnh được gọi theo nhóm của phòng, nên mỗi lệnh chỉ tác động đúng một phòng. Mức % là đề xuất ban đầu, chỉnh khi nghiệm thu.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Cảnh DALI</th><th>Kích hoạt</th><th>LED-1 (tường cửa)</th><th>LED-2 (vòng còn lại)</th><th>Đèn đọc</th><th>WC</th></tr></thead>
+<tbody id="scenes"></tbody></table></div>
+<p class="note">"Giữ" là ô MASK trong DALI: driver giữ nguyên mức hiện tại khi gọi cảnh.</p>
+</div></section>
+
+<section class="band" id="tich-hop" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>Tích hợp Grinpass và Home Assistant</h2>
+<ol>
+<li><b>Check-in:</b> Grinpass báo sự kiện check-in hoặc lần mở khóa đầu tiên → Home Assistant → gateway gọi S0 Chào mừng cho nhóm phòng.</li>
+<li><b>Có người:</b> module input đọc công tắc thẻ. Rút thẻ quá 30 giây → S4 Phòng trống.</li>
+<li><b>Dọn phòng:</b> thẻ nhân viên hoặc trạng thái phòng "đang dọn" → S3.</li>
+<li><b>Check-out:</b> Grinpass báo trả phòng → S4, cập nhật trạng thái phòng.</li>
+<li><b>Báo lỗi:</b> gateway đọc trạng thái lỗi đèn của driver DALI → Home Assistant cảnh báo cho kỹ thuật.</li>
+</ol>
+<p class="note">API hoặc webhook của Grinpass và giao thức của gateway (Modbus TCP, MQTT hay tích hợp sẵn của Home Assistant): cần xác nhận theo thiết bị chọn.</p>
+</div>
+<div>
+<h3>Hai điểm kỹ thuật cần chốt</h3>
+<ul>
+<li><b>Công tắc thẻ không cắt nguồn đèn.</b> Thẻ chỉ báo trạng thái vào DALI. Nếu thẻ cắt điện driver thì không gọi được cảnh Chào mừng khi khách mở cửa. Thẻ vẫn có thể cắt điều hoà và ổ cắm như hiện nay.</li>
+<li><b>Nút bấm khi gateway hỏng.</b> Nút DALI-2 loại input device cần một bộ điều khiển ứng dụng trên bus (thường là gateway). Nếu muốn nút trong phòng vẫn chạy khi gateway lỗi, chọn nút có bộ điều khiển tích hợp. Cần xác nhận theo thiết bị.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="di-day"><div class="wrap">
+<h2>Dây đã đi xong: nên kéo thêm 2 dây DA</h2>
+<p class="lead">Trần bê tông nên dây nguồn LED đằng nào cũng đi nổi trong thanh nhôm hoặc nẹp. Kéo thêm 2 dây DA cùng tuyến gần như không tăng nhân công trong phòng; phần phát sinh chính là đoạn hành lang.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tiêu chí</th><th>A. Kéo thêm 2 dây DA</th><th>B. Gateway không dây xuống DALI mỗi phòng</th></tr></thead>
+<tbody id="cmp"></tbody></table></div>
+<p class="note rec"><b>Khuyến nghị: phương án A.</b> Hệ thống có dây ổn định, ít thiết bị, một gateway quản lý cả khách sạn, phù hợp vận hành Grinpass lâu dài. Chỉ chọn B cho phòng nào thật sự không đi được dây hành lang.</p>
+</div></section>
+
+<section class="band" id="dia-chi" style="background:var(--soft)"><div class="wrap">
+<h2>Bảng địa chỉ DALI</h2>
+<p class="lead">Driver mặc định DT6 (LED một màu 3000K). Nếu chọn LED đổi nhiệt độ màu thì đổi LED-1 và LED-2 sang DT8, dải LED 2 kênh.</p>
+<div class="scroll"><table class="stack" id="addr"></table></div>
+</div></section>
+
+<section class="band" id="bom-sec"><div class="wrap">
+<h2>Bảng vật tư (BOM)</h2>
+<p class="lead">Chỉ chọn thiết bị DALI-2 certified. Mã hàng, công suất và đơn giá: cần xác nhận.</p>
+<div class="scroll"><table class="stack" id="bom"></table></div>
+</div></section>
+
+<section class="band" id="gia-dinh" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>Giả định và điểm cần xác nhận</h2>
+<ul id="assume"></ul>
+</div>
+<div>
+<h2>Phạm vi không bao gồm</h2>
+<ul>
+<li>Sơn lại trần (khuyến nghị sơn trắng).</li>
+<li>Dây nguồn 220 V, tủ điện, aptomat.</li>
+<li>Đèn hành lang, khu vực chung.</li>
+<li>Phần mềm Grinpass và license.</li>
+<li>Mô phỏng DIALux, đo độ rọi thực tế.</li>
+</ul>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<div class="block">
+<div><b>Dự án</b>Khách sạn Phù Cát, 11 phòng</div>
+<div><b>Bản vẽ</b>LED mép trần DALI, phác thảo v3</div>
+<div><b>Đơn vị lập</b>HomeTech IoT VN</div>
+<div><b>Ngày / Mã BG</b>08/12/2026 · cần bổ sung</div>
+</div>
+</div></footer>
+
+<script>
+{
+const T={
+ A:{name:'Loại A',w:345,h:269,wc:{x:211,y:0,w:134,h:133},door:{side:'b',x:0,len:80},tv:{side:'b',a:205,b:265},
+  beds:[{x:10,y:0,w:200,h:160,head:'l',label:'Giường đôi',n:2}],
+  dev:[{id:'K',x:95,y:269},{id:'T',x:118,y:269},{id:'N',x:0,y:178}],
+  lamps:[{id:'B1',x:0,y:120}],wcl:{x:278,y:66},bdrv:'B1',l2pos:{x:345,y:215},
+  note:'Phác thảo ghi 222 + 134 = 356, khác tổng 345. Em vẽ theo tổng 345 và WC rộng 134.'},
+ B:{name:'Loại B',w:345,h:270,wc:{x:211,y:124,w:134,h:146},door:{side:'t',x:0,len:80},tv:{side:'t',a:170,b:235},
+  beds:[{x:10,y:110,w:200,h:160,head:'l',label:'Giường đôi',n:2}],
+  dev:[{id:'K',x:115,y:0},{id:'T',x:138,y:0},{id:'N',x:0,y:92}],
+  lamps:[{id:'B1',x:0,y:150}],wcl:{x:278,y:197},bdrv:'B1',l2pos:{x:345,y:75},
+  note:'Loại A lật ngược. WC sâu 146 suy ra từ 270 − 124, cần xác nhận.'},
+ C:{name:'Loại C',w:372,h:342,wc:{x:233,y:0,w:139,h:124},door:{side:'t',x:0,len:80},tv:{side:'l',a:195,b:265},
+  beds:[{x:172,y:150,w:200,h:160,head:'r',label:'Giường đôi',n:2}],
+  dev:[{id:'K',x:95,y:0},{id:'T',x:118,y:0},{id:'N',x:372,y:290}],
+  lamps:[{id:'B1',x:372,y:140},{id:'B2',x:372,y:325}],wcl:{x:302,y:62},bdrv:'B1+B2',
+  note:'Cạnh phải dưới WC lấy 342 − 124 = 218. Hai đèn đọc hai bên giường dùng chung 1 driver.'},
+ D:{name:'P302',w:345,h:270,wc:null,door:{side:'b',x:0,len:80},
+  beds:[{x:25,y:0,w:100,h:190,head:'t',label:'Giường 2',n:1},{x:170,y:0,w:120,h:190,head:'t',label:'Giường 1',n:1}],
+  dev:[{id:'K',x:95,y:270},{id:'T',x:118,y:270},{id:'N',x:160,y:0}],
+  lamps:[{id:'B1',x:135,y:0},{id:'B2',x:318,y:0}],wcl:null,bdrv:'sep',
+  note:'Phòng 2 giường, mỗi giường một đèn đọc riêng. Chưa thể hiện WC: chừa sẵn 1 địa chỉ.'},
+ E:{name:'P301',w:360,h:265,wc:null,door:{side:'b',x:0,len:75},balc:{x:130,len:100},col:{x:330,y:237,w:30,h:28},
+  beds:[{x:120,y:75,w:90,h:190,head:'b',label:'Giường 1',n:1},{x:235,y:75,w:90,h:190,head:'b',label:'Giường 2',n:1}],
+  dev:[{id:'K',x:88,y:265},{id:'T',x:0,y:172},{id:'N',x:252,y:265}],l1pos:{x:18,y:140,a:'start'},
+  lamps:[{id:'B1',x:222,y:265},{id:'B2',x:112,y:265}],wcl:null,bdrv:'sep',
+  note:'Phòng 2 giường có ban công. LED chạy qua phía trên cửa ban công. Ô gạch chéo là cột, cần xác nhận cột có lên tới trần không.'},
+ F:{name:'P201',w:362,h:400,wc:{x:222,y:266,w:140,h:134},door:{side:'b',x:0,len:80},
+  beds:[{x:162,y:45,w:200,h:160,head:'r',label:'Giường đôi',n:2}],
+  dev:[{id:'K',x:95,y:400},{id:'T',x:118,y:400},{id:'N',x:362,y:248}],
+  lamps:[{id:'B1',x:362,y:30},{id:'B2',x:362,y:222}],wcl:{x:292,y:333},bdrv:'B1+B2',l2pos:{x:0,y:200},
+  note:'Phòng lớn nhất: LED-2 dài khoảng 13 m, cần kiểm công suất driver (có thể phải tách 2 driver). Phác thảo không thể hiện TV; em đặt đầu giường tựa tường phải theo hướng giường trên phác thảo.'}
+};
+const ROOMS={P201:'F',P101:'A',P103:'A',P202:'A',P204:'A',P102:'B',P203:'B',P104:'C',P205:'C',P302:'D',P301:'E'};
+const LINES=[{id:'Line 1',floor:'Tầng 1',rooms:['P101','P102','P103','P104']},{id:'Line 2',floor:'Tầng 2',rooms:['P201','P202','P203','P204','P205']},{id:'Line 3',floor:'Tầng 3',rooms:['P301','P302']}];
+const IG=2,ID=10,RHO=.0175,S=1.5,E=100,UF=.35,MF=.8,WASTE=1.08;
+const f0=n=>Math.round(n).toLocaleString('vi-VN'),f1=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// đa giác mép trần phòng ngủ (theo chiều kim đồng hồ, trục y hướng xuống)
+const poly=t=>{const{w,h,wc}=t;let p=[[0,0],[w,0],[w,h],[0,h]];
+ if(wc&&wc.y===0&&wc.x+wc.w===w)p=[[0,0],[wc.x,0],[wc.x,wc.h],[w,wc.h],[w,h],[0,h]];
+ if(wc&&wc.y+wc.h===h&&wc.x+wc.w===w)p=[[0,0],[w,0],[w,wc.y],[wc.x,wc.y],[wc.x,h],[0,h]];return p};
+Object.entries(T).forEach(([k,t])=>{
+ t.key=k;t.rooms=Object.keys(ROOMS).filter(r=>ROOMS[r]===k).sort();t.P=poly(t);
+ const n=t.P.length,yd=t.door.side==='t'?0:t.h;
+ t.di=t.P.findIndex((p,i)=>{const q=t.P[(i+1)%n];return p[1]===yd&&q[1]===yd&&Math.min(p[0],q[0])<=t.door.x&&Math.max(p[0],q[0])>=t.door.x+t.door.len});
+ const per=t.P.reduce((s,p,i)=>{const q=t.P[(i+1)%n];return s+Math.hypot(q[0]-p[0],q[1]-p[1])},0);
+ const p=t.P[t.di],q=t.P[(t.di+1)%n];t.L1=Math.abs(q[0]-p[0])/100;t.per=per/100;t.L2=t.per-t.L1;
+ t.A=(t.w*t.h-(t.wc?t.wc.w*t.wc.h:0))/1e4;t.phi=E*t.A/(UF*MF);t.lmm=t.phi/t.per;
+ t.gear=[{f:'LED-1',d:`LED đoạn tường cửa, ${f2(t.L1)} m`,dt:'DT6'},{f:'LED-2',d:`LED vòng còn lại, ${f2(t.L2)} m`,dt:'DT6'}];
+ if(t.bdrv==='sep')t.lamps.forEach(l=>t.gear.push({f:l.id,d:`Đèn đọc ${l.id==='B1'?'giường 1':'giường 2'}`,dt:'DT6'}));
+ else t.gear.push({f:t.bdrv,d:t.bdrv==='B1'?'Đèn đọc đầu giường':'2 đèn đọc hai bên giường (chung driver)',dt:'DT6'});
+ t.gear.push(t.wc?{f:'W1',d:'Đèn WC chống ẩm',dt:'DT6'}:{f:'W1',d:'Đèn WC (dự phòng, chưa có số đo WC)',dt:'DT6'});
+});
+const P201={rooms:['P201'],gear:[0,1,2,3,4].map(i=>({f:'—',d:'Dự phòng P201 (chưa có số đo)',dt:'cần xác nhận'}))};
+const gearOf=r=>T[ROOMS[r]].gear;
+const SCN={'LED-1':['100%','20%','5%','100%','Tắt'],'LED-2':['70%','30%','Tắt','100%','Tắt'],B:['Tắt','100%','Tắt','100%','Tắt'],W:['Tắt','Giữ','Tắt','100%','Tắt']};
+const scOf=f=>f.startsWith('LED-1')?SCN['LED-1']:f.startsWith('LED-2')?SCN['LED-2']:f.startsWith('B')?SCN.B:f==='W1'?SCN.W:null;
+// địa chỉ
+const AD=[];LINES.forEach(L=>{let a=0;L.nd=0;L.rooms.forEach((r,g)=>{gearOf(r).forEach(x=>{const sc=scOf(x.f);AD.push({line:L.id,room:r,a:a++,f:x.f,d:x.d,dt:x.dt,g:'G'+g+', G15',sc:sc?'S0–S4':'—'})});L.nd+=3});L.ng=a;
+ L.I=L.ng*IG+L.nd*ID;L.len=15+12*L.rooms.length;L.dv=2*L.len*(L.I/1000)*RHO/S});
+const nRooms=Object.keys(ROOMS).length,totLED=Object.values(T).reduce((s,t)=>s+t.per*t.rooms.length,0),totG=LINES.reduce((s,l)=>s+l.ng,0);
+document.getElementById('figs').innerHTML=[[nRooms+'/11','phòng đã có số đo'],[f0(totLED)+' m','LED mép trần (chưa hao hụt)'],[totG+' / 3','địa chỉ driver / bus'],[Math.max(...LINES.map(l=>l.I))+' mA','dòng bus lớn nhất (≤ 250)']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+const TL=Object.values(T);
+document.getElementById('nav').innerHTML=TL.map(t=>`<a href="#${t.key.toLowerCase()}">${t.name} · ${t.rooms.length} phòng</a>`).join('')+'<a href="#bus-dali">Bus DALI</a><a href="#canh">Cảnh</a><a href="#tich-hop">Grinpass</a><a href="#di-day">Đi dây</a><a href="#dia-chi">Địa chỉ</a><a href="#bom-sec">BOM</a>';
+const DEVN={K:'Bàn phím DALI-2 4 nút cạnh cửa',T:'Công tắc thẻ + module input DALI-2',N:'Nút DALI-2 đầu giường',DB:'Hộp driver trên cửa'};
+const leg=`<div class="legend"><span><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="var(--l1)" stroke-width="5"/></svg>LED-1</span><span><svg width="34" height="12"><line x1="2" y1="6" x2="32" y2="6" stroke="var(--l2)" stroke-width="5"/></svg>LED-2</span><span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="currentColor"/><circle cx="11" cy="11" r="3" fill="var(--bg)"/></svg>Đèn đọc</span><span><svg width="22" height="22"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6l10 10M16 6L6 16" stroke="currentColor" stroke-width="1.4"/></svg>Đèn WC</span><span><svg width="22" height="22"><rect x="4" y="4" width="14" height="14" fill="var(--teal)"/></svg>K bàn phím · T thẻ · N nút giường</span><span><svg width="28" height="16"><rect x="2" y="3" width="24" height="10" fill="var(--bg)" stroke="var(--teal)" stroke-width="2"/></svg>DB hộp driver</span></div>`;
+document.getElementById('rooms').innerHTML=TL.map(t=>`<section class="band room" id="${t.key.toLowerCase()}">
+<div><div class="plan" data-t="${t.key}"></div>${leg}</div>
+<div><h2>${t.name}</h2><div class="chips">${t.rooms.map(p=>`<span>${p}</span>`).join('')}</div>
+<dl class="kv"><dt>Kích thước phủ bì</dt><dd>${t.w} × ${t.h} cm</dd>${t.wc?`<dt>WC</dt><dd>${t.wc.w} × ${t.wc.h} cm</dd>`:''}<dt>Chu vi mép trần</dt><dd>${f2(t.per)} m</dd><dt>LED-1 / LED-2</dt><dd>${f2(t.L1)} / ${f2(t.L2)} m</dd><dt>Diện tích phòng ngủ</dt><dd>${f2(t.A)} m²</dd><dt>Quang thông cần (100 lux)</dt><dd>${f0(t.phi)} lm</dd><dt>LED cần tối thiểu</dt><dd>${f0(t.lmm)} lm/m</dd></dl>
+<div class="scroll"><table class="stack"><thead><tr><th>Driver</th><th>Chức năng</th><th>Loại</th></tr></thead><tbody>${t.gear.map(g=>`<tr><td><b>${g.f}</b></td><td>${g.d}</td><td>${g.dt}</td></tr>`).join('')}<tr><td><b>K · T · N</b></td><td>Bàn phím cửa, input thẻ, nút đầu giường</td><td>Input</td></tr></tbody></table></div>
+<p class="note">${t.note}</p></div></section>`).join('');
+
+const draw=box=>{
+ const t=T[box.dataset.t],W=box.clientWidth;if(!W)return;
+ const pl=58,pr=46,k=Math.min((W-pl-pr)/t.w,1.7);
+ const pt=t.balc?Math.max(44,t.balc.len/2*k+34):44,pb=60;
+ const ox=pl+((W-pl-pr)-t.w*k)/2,X=x=>ox+x*k,Y=y=>pt+y*k,H=pt+t.h*k+pb;
+ const n=t.P.length,d=7/k;
+ const nr=(a,b)=>{const dx=Math.sign(b[0]-a[0]),dy=Math.sign(b[1]-a[1]);return[-dy,dx]};
+ const IP=t.P.map((p,i)=>{const a=nr(t.P[(i-1+n)%n],p),b=nr(p,t.P[(i+1)%n]);return[p[0]+(a[0]+b[0])*d,p[1]+(a[1]+b[1])*d]});
+ const seg1=[IP[t.di],IP[(t.di+1)%n]],seg2=[];for(let i=1;i<n;i++)seg2.push(IP[(t.di+1+i-1)%n]);seg2.push(IP[t.di]);
+ const pts=a=>a.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+ let s=`<clipPath id="c${t.key}"><polygon points="${pts(t.P)}"/></clipPath><pattern id="h${t.key}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--mute)" stroke-width="1" opacity=".5"/></pattern>`;
+ if(t.wc)s+=`<rect x="${X(t.wc.x)}" y="${Y(t.wc.y)}" width="${t.wc.w*k}" height="${t.wc.h*k}" fill="var(--wc)"/><text x="${X(t.wc.x+t.wc.w/2)}" y="${Y(t.wc.y+t.wc.h/2)+26}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--mute)">WC</text>`;
+ if(t.col)s+=`<rect x="${X(t.col.x)}" y="${Y(t.col.y)}" width="${t.col.w*k}" height="${t.col.h*k}" fill="url(#h${t.key})" stroke="var(--ink)" stroke-width="1.5"/>`;
+ t.beds.forEach(b=>{
+  s+=`<rect x="${X(b.x)}" y="${Y(b.y)}" width="${b.w*k}" height="${b.h*k}" rx="4" fill="var(--bed)" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  const pw=34*k,vert=b.head==='l'||b.head==='r';
+  for(let i=0;i<b.n;i++){const span=(vert?b.h:b.w)*k,sg=span/b.n,ln=sg*.78,off=i*sg+(sg-ln)/2;
+   if(vert){const px=b.head==='l'?X(b.x)+6:X(b.x+b.w)-6-pw;s+=`<rect x="${px}" y="${Y(b.y)+off}" width="${pw}" height="${ln}" rx="5" fill="var(--bg)" stroke="var(--mute)"/>`}
+   else{const py=b.head==='t'?Y(b.y)+6:Y(b.y+b.h)-6-pw;s+=`<rect x="${X(b.x)+off}" y="${py}" width="${ln}" height="${pw}" rx="5" fill="var(--bg)" stroke="var(--mute)"/>`}}
+  s+=`<text x="${X(b.x+b.w/2)}" y="${Y(b.y+b.h/2)+5}" text-anchor="middle" font-size="13" fill="var(--mute)">${b.label}</text>`;
+ });
+ s+=`<g clip-path="url(#c${t.key})"><polyline points="${pts([...seg2,seg1[1]])}" fill="none" stroke="var(--glow)" stroke-opacity=".28" stroke-width="${Math.max(26*k,22)}" stroke-linejoin="round"/></g>`;
+ s+=`<polygon points="${pts(t.P)}" fill="none" stroke="var(--ink)" stroke-width="5"/>`;
+ if(t.wc)s+=`<rect x="${X(t.wc.x)}" y="${Y(t.wc.y)}" width="${t.wc.w*k}" height="${t.wc.h*k}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${t.w*k}" height="${t.h*k}" fill="none" stroke="var(--ink)" stroke-width="6"/>`;
+ s+=`<polyline points="${pts(seg2)}" fill="none" stroke="var(--l2)" stroke-width="5" stroke-linejoin="round"/><polyline points="${pts(seg1)}" fill="none" stroke="var(--l1)" stroke-width="5"/>`;
+ const doors=[{...t.door}];if(t.balc)doors.push({side:'t',x:t.balc.x,len:t.balc.len,out:1,dbl:1,label:'Ban công'});
+ doors.forEach(o=>{const y0=o.side==='t'?0:t.h,dir=(o.side==='t'?1:-1)*(o.out?-1:1);
+  s+=`<line x1="${X(o.x)}" y1="${Y(y0)}" x2="${X(o.x+o.len)}" y2="${Y(y0)}" stroke="var(--bg)" stroke-width="7"/>`;
+  const leaf=(hx,L,ex,sw)=>`<line x1="${X(hx)}" y1="${Y(y0)}" x2="${X(hx)}" y2="${Y(y0+dir*L)}" stroke="var(--ink)" stroke-width="2.5"/><path d="M${X(ex)} ${Y(y0)}A${L*k} ${L*k} 0 0 ${sw} ${X(hx)} ${Y(y0+dir*L)}" fill="none" stroke="var(--ink)" stroke-dasharray="4 3"/>`;
+  if(o.dbl){const L=o.len/2;s+=leaf(o.x,L,o.x+L,dir>0?1:0)+leaf(o.x+o.len,L,o.x+o.len-L,dir>0?0:1)}else s+=leaf(o.x,o.len,o.x+o.len,dir>0?1:0);
+  const ly=o.out?Y(y0+dir*o.len/2)-8:(o.side==='t'?Y(0)-14:Y(t.h)+22);
+  s+=`<text x="${X(o.x+o.len/2)}" y="${ly}" text-anchor="middle" font-size="13" fill="var(--mute)">${o.label||'Cửa vào · bus DALI'}</text>`;
+ });
+ s+=`<polyline points="${pts(seg1)}" fill="none" stroke="var(--l1)" stroke-width="5" opacity=".9"/>`;
+ if(t.tv){const v=t.tv;s+=v.side==='l'?`<line x1="${X(0)+8}" y1="${Y(v.a)}" x2="${X(0)+8}" y2="${Y(v.b)}" stroke="var(--ink)" stroke-width="5"/><text x="${X(0)+18}" y="${Y((v.a+v.b)/2)+5}" font-size="13" font-weight="600">TV</text>`:`<line x1="${X(v.a)}" y1="${Y(v.side==='t'?0:t.h)+(v.side==='t'?14:-14)}" x2="${X(v.b)}" y2="${Y(v.side==='t'?0:t.h)+(v.side==='t'?14:-14)}" stroke="var(--ink)" stroke-width="5"/><text x="${X((v.a+v.b)/2)}" y="${Y(v.side==='t'?0:t.h)+(v.side==='t'?34:-22)}" text-anchor="middle" font-size="13" font-weight="600">TV</text>`}
+ const lab=(x,y,txt,col)=>{const cx=X(x),cy=Y(y),r=x>=t.w,l=x<=0,tp=y<=0,bt=y>=t.h;
+  const lx=r?cx-16:l?cx+16:cx+12,ly=(r||l)?cy+5:tp?cy+30:bt?cy-18:cy-10;return`<text x="${lx}" y="${ly}" text-anchor="${r?'end':'start'}" font-size="14" font-weight="700" fill="${col||'var(--ink)'}">${txt}</text>`};
+ {const dx=t.door.x+t.door.len/2,yy=t.door.side==='t'?0:t.h;s+=`<rect x="${X(dx)-15}" y="${Y(yy)-6}" width="30" height="12" fill="var(--bg)" stroke="var(--teal)" stroke-width="2.5"/>`+lab(dx,yy,'DB','var(--teal)')}
+ t.dev.forEach(v=>{s+=`<rect x="${X(v.x)-7}" y="${Y(v.y)-7}" width="14" height="14" fill="var(--teal)"/>`+lab(v.x,v.y,v.id,'var(--teal)')});
+ t.lamps.forEach(l=>{s+=`<circle cx="${X(l.x)}" cy="${Y(l.y)}" r="8" fill="var(--ink)"/><circle cx="${X(l.x)}" cy="${Y(l.y)}" r="3.2" fill="var(--bg)"/>`+lab(l.x,l.y,l.id)});
+ if(t.wcl){const cx=X(t.wcl.x),cy=Y(t.wcl.y);s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.8"/><path d="M${cx-5.5} ${cy-5.5}l11 11M${cx+5.5} ${cy-5.5}l-11 11" stroke="var(--ink)" stroke-width="1.4"/><text x="${cx+12}" y="${cy-10}" font-size="14" font-weight="700">W1</text>`}
+ const mid=a=>[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];
+ {const m=mid(seg1),inw=t.door.side==='t'?1:-1,o=t.l1pos;s+=`<text x="${o?X(o.x):X(m[0]+t.door.len/2)}" y="${o?Y(o.y):Y(m[1])+inw*44}" font-size="13" font-weight="700" fill="var(--l1)" text-anchor="${o?o.a:'middle'}">LED-1${W<560?'':' · '+f2(t.L1)+' m'}</text>`}
+ {let bi=0,bl=0;for(let i=0;i<seg2.length-1;i++){const L=Math.hypot(seg2[i+1][0]-seg2[i][0],seg2[i+1][1]-seg2[i][1]);if(L>bl&&Math.abs(seg2[i+1][1]-seg2[i][1])>1){bl=L;bi=i}}
+  const a=seg2[bi],b=seg2[bi+1],m=t.l2pos?[t.l2pos.x,t.l2pos.y]:[(a[0]+b[0])/2,(a[1]+b[1])/2],cx=X(m[0]),cy=Y(m[1]),right=m[0]>t.w/2;
+  s+=`<text x="${right?cx-14:cx+14}" y="${cy-30}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="var(--l2)">LED-2</text><text x="${right?cx-14:cx+14}" y="${cy-14}" text-anchor="${right?'end':'start'}" font-size="13" font-weight="700" fill="var(--l2)">${W<560?'':f2(t.L2)+' m'}</text>`}
+ const dy=Y(t.h)+42,dx=X(0)-30;
+ s+=`<g stroke="var(--teal)"><line x1="${X(0)}" y1="${dy}" x2="${X(t.w)}" y2="${dy}"/><line x1="${X(0)}" y1="${dy-6}" x2="${X(0)}" y2="${dy+6}"/><line x1="${X(t.w)}" y1="${dy-6}" x2="${X(t.w)}" y2="${dy+6}"/><line x1="${dx}" y1="${Y(0)}" x2="${dx}" y2="${Y(t.h)}"/><line x1="${dx-6}" y1="${Y(0)}" x2="${dx+6}" y2="${Y(0)}"/><line x1="${dx-6}" y1="${Y(t.h)}" x2="${dx+6}" y2="${Y(t.h)}"/></g>`;
+ s+=`<text x="${X(t.w/2)}" y="${dy+5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--teal)">${t.w}</text><text x="${dx}" y="${Y(t.h/2)}" dy="5" text-anchor="middle" font-size="14" font-weight="600" fill="var(--teal)" transform="rotate(-90 ${dx} ${Y(t.h/2)})">${t.h}</text>`;
+ const sb=X(t.w)-100*k;s+=`<line x1="${sb}" y1="${H-8}" x2="${X(t.w)}" y2="${H-8}" stroke="var(--ink)" stroke-width="3"/><text x="${sb-8}" y="${H-3}" text-anchor="end" font-size="12" fill="var(--mute)">1 m</text>`;
+ box.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mặt bằng LED mép trần ${t.name}">${s}</svg>`;
+};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
+document.querySelectorAll('.plan').forEach(b=>ro.observe(b));
+
+document.getElementById('bus').innerHTML=LINES.map(L=>`<div class="line"><div><b>${L.id} · ${L.floor}</b><small>${L.rooms.join(', ')}</small></div><div>
+<div class="meter"><span>Driver</span><i><em style="width:${L.ng/64*100}%"></em></i><span>${L.ng} / 50 (64)</span></div>
+<div class="meter"><span>Dòng bus</span><i><em style="width:${L.I/250*100}%"></em></i><span>${L.I} / 250 mA</span></div>
+<div class="meter"><span>Sụt áp</span><i><em style="width:${L.dv/2*100}%"></em></i><span>${f2(L.dv)} / 2 V</span></div>
+<div class="meter"><span>Dây ước tính</span><i><em style="width:${L.len/300*100}%"></em></i><span>${L.len} / 300 m</span></div>
+<small>I = ${L.ng} × 2 + ${L.nd} × 10 = ${L.I} mA · ΔV = 2 × ${L.len} × ${f2(L.I/1000)} × 0,0175 ÷ 1,5 = ${f2(L.dv)} V</small></div></div>`).join('');
+
+const SN=[['S0 Chào mừng','Grinpass check-in, hoặc cắm thẻ'],['S1 Đọc','Bàn phím cửa / nút đầu giường'],['S2 Ngủ','Bàn phím cửa / nút đầu giường'],['S3 Dọn phòng','Thẻ nhân viên, trạng thái "đang dọn"'],['S4 Phòng trống','Rút thẻ quá 30 giây, check-out']];
+document.getElementById('scenes').innerHTML=SN.map((r,i)=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${SCN['LED-1'][i]}</td><td>${SCN['LED-2'][i]}</td><td>${SCN.B[i]}</td><td>${SCN.W[i]}</td></tr>`).join('');
+
+const CMP=[['Thi công','Đi 2 dây DA cùng tuyến nẹp/thanh nhôm trong phòng; đi thêm trục hành lang mỗi tầng','Không đi dây hành lang; mỗi phòng thêm gateway và nguồn bus nhỏ'],['Thiết bị thêm','Cáp DALI khoảng 180 m (ước tính)','11 gateway không dây + 11 nguồn bus'],['Độ ổn định','Cao, không phụ thuộc Wi-Fi/Zigbee','Phụ thuộc sóng và router; mất sóng là mất điều khiển từ xa'],['Bảo trì','Một gateway, cấu hình tập trung','11 thiết bị phải cập nhật, theo dõi riêng'],['Chi phí','Cáp + nhân công hành lang: cần xác nhận','Thiết bị đắt hơn nhân công: cần xác nhận'],['Rủi ro','Đi dây nổi ở hành lang cần nẹp gọn cho thẩm mỹ','Nhiễu sóng giữa các phòng tường bê tông; khó chẩn đoán']];
+document.getElementById('cmp').innerHTML=CMP.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+document.getElementById('addr').innerHTML=`<thead><tr><th>Bus</th><th>Phòng</th><th class="n">Địa chỉ</th><th>Driver</th><th>Vị trí / chức năng</th><th>Loại</th><th>Nhóm</th><th>Cảnh</th></tr></thead><tbody>${AD.map(r=>`<tr><td>${r.line}</td><td><b>${r.room}</b></td><td class="n">A${r.a}</td><td>${r.f}</td><td>${r.d}</td><td>${r.dt}</td><td>${r.g}</td><td>${r.sc}</td></tr>`).join('')}</tbody>`;
+
+const cnt=fn=>TL.reduce((s,t)=>s+fn(t)*t.rooms.length,0);
+const ledM=Math.ceil(totLED*WASTE);
+const BOM=[
+ ['Dải LED 24V 3000K, ≥ 350 lm/m sau tán quang, dimmable','m',ledM,`${f1(totLED)} m + 8% hao hụt cắt góc`],
+ ['Thanh nhôm góc 45° + tán quang mờ + nắp bịt + kẹp','m',ledM,'Cùng chiều dài LED'],
+ ['Driver LED DALI-2 điện áp không đổi 24V, DT6','bộ',cnt(t=>2),'2 bộ/phòng; công suất theo W/m × chiều dài đoạn'],
+ ['Đèn đọc đầu giường (đèn tường)','bộ',cnt(t=>t.lamps.length),''],
+ ['Driver DALI-2 DT6 cho đèn đọc','bộ',cnt(t=>t.bdrv==='sep'?t.lamps.length:1),'Loại C: 2 đèn chung 1 driver'],
+ ['Đèn WC chống ẩm + driver DALI-2 DT6','bộ',cnt(t=>t.wc?1:0),'+2 nếu P301, P302 có WC'],
+ ['Bàn phím DALI-2 4 nút cạnh cửa','bộ',nRooms,''],
+ ['Nút DALI-2 đầu giường','bộ',nRooms,''],
+ ['Công tắc thẻ (tiếp điểm khô)','bộ',nRooms,'Không cắt nguồn đèn'],
+ ['Module input DALI-2 cho công tắc thẻ','bộ',nRooms,''],
+ ['Hộp kỹ thuật chứa driver trên cửa','bộ',nRooms,''],
+ ['Nguồn bus DALI-2 (≤ 250 mA)','bộ',LINES.length,'1 bộ/tầng'],
+ ['Gateway DALI-2 ↔ Ethernet / Home Assistant','bộ',1,'Loại 3 line, hoặc 3 gateway 1 line'],
+ ['Bộ điều khiển Home Assistant','bộ',1,'Nếu khách sạn chưa có'],
+ ['Cáp DALI 2 × 1,5 mm²','m',LINES.reduce((s,l)=>s+l.len,0),'Ước tính, cần khảo sát'],
+ ['Nẹp / ống luồn dây nổi hành lang','m','cần khảo sát','']];
+document.getElementById('bom').innerHTML=`<thead><tr><th>Hạng mục</th><th>ĐVT</th><th class="n">SL</th><th>Ghi chú</th><th>Mã hàng</th><th>Đơn giá</th></tr></thead><tbody>${BOM.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n"><b>${r[2]}</b></td><td>${r[3]}</td><td>cần xác nhận</td><td>cần xác nhận</td></tr>`).join('')}</tbody>`;
+
+const AS=['Mép trần trùng kích thước phòng anh đo. LED chạy kín chu vi phòng ngủ, kể cả các cạnh khối WC.','Chiều cao trần chưa đo. Kích thước giường giả định theo tỉ lệ phác thảo.','UF = 0,35 vì ánh sáng gián tiếp và trần có màu; E = 100 lux, MF = 0,8. P201 cần 295 lm/m nên chọn chung LED ≥ 350 lm/m cho cả công trình để dư khi dim.','LED-2 dài 8,8–13 m: cấp nguồn từ 2 đầu (cả 2 đầu đều nằm sát tường cửa, gần hộp driver). Chiều dài chạy tối đa và công suất driver theo datasheet LED.','Dòng nút bấm/input 10 mA mỗi thiết bị là giả định thận trọng.','Chiều dài cáp bus = 15 m + 12 m/phòng, cần khảo sát hành lang và vị trí tủ kỹ thuật.','P301, P302 chưa thể hiện WC.','Kiểm tra khoảng cách và góc chiếu theo Phần 11 tài liệu DALI_Anh_sang_HomeTech chưa làm được vì chưa có file. Với LED dải liên tục, tiêu chí chính là lm/m và độ đều của tán quang.'];
+document.getElementById('assume').innerHTML=AS.map(a=>`<li>${a}</li>`).join('');
+window.PC={AD,BOM,LINES:LINES.map(l=>({id:l.id,floor:l.floor,rooms:l.rooms.join(', '),ng:l.ng,nd:l.nd,I:l.I,len:l.len,dv:+l.dv.toFixed(3)})),TYPES:TL.map(t=>({name:t.name,rooms:t.rooms.join(', '),w:t.w,h:t.h,per:+t.per.toFixed(2),L1:+t.L1.toFixed(2),L2:+t.L2.toFixed(2),A:+t.A.toFixed(2),phi:Math.round(t.phi),lmm:Math.round(t.lmm)}))};
+}
+</script>
+</body>
+</html>
